@@ -96,3 +96,81 @@ Pagination table の各カラムにおいて、以下の項目を設定するこ
   - 固定したいカラム数を指定できます。指定した場合、一番左から指定した数分のカラムが固定されます。
 - `sprintf`（任意）
   - 指定に合わせて目的のフォーマットに変換したい場合に設定します。詳細な設定項目は[こちら](https://www.npmjs.com/package/sprintf-js)をご確認ください。
+
+## 表示・検索・ソート用データの分離
+
+`data-type` が `json` の場合、セルの値に、表示用・検索用・ソート用のデータを別々に指定できます。
+
+### セルの書き方
+
+| 書き方                       | 例                                                                            | 意味                                         |
+| ---------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------- |
+| 文字列・数値（従来の形式）   | `"Pathogenic"`                                                                | 表示・検索・ソートのすべてに同じ値を使います |
+| `display` を持つオブジェクト | `{ "display": "<span>Pathogenic</span>", "search": "Pathogenic", "sort": 1 }` | 表示・検索・ソートに別々の値を使います       |
+
+- `display`（必須）：表示に使う値です。`escape: false` の列では HTML として表示されます。
+- `search`（任意）：検索（全列検索・列ごとの検索・数値の範囲・カテゴリのフィルター）に使う値です。省略すると `display` の値を使います。
+- `sort`（任意）：ソートに使う値です。省略すると `display` の値を使います。
+- 従来の形式の JSON も、変更なしでそのまま使えます。1 つの列の中で、従来の形式と新しい形式を混ぜて書くこともできます。
+
+```json
+[
+  {
+    "name": "Alpha",
+    "status": {
+      "display": "<strong>High</strong>",
+      "search": "High",
+      "sort": 1
+    },
+    "score": { "display": 0.00123, "sort": 0.00123 }
+  }
+]
+```
+
+この JSON に合わせる `columns` の例です。`status` の列は `type: "category"` なので、見出しにフィルター（▼）が表示されます。
+
+```json
+[
+  { "id": "name", "label": "Name" },
+  { "id": "status", "label": "Status", "escape": false, "type": "category" },
+  { "id": "score", "label": "Score", "type": "number", "sprintf": "%.2e" }
+]
+```
+
+### サンプルデータで試す
+
+このページの「Parameters」タブで、`data-url` と `columns` を次の値にすると、サンプルデータで動きを確認できます。
+
+`data-url`
+
+```
+https://togostanza.github.io/metastanza-devel/pagination-table/assets/new-format-sample.json
+```
+
+`columns`
+
+```json
+[
+  { "id": "id", "label": "ID" },
+  { "id": "name", "label": "Name", "escape": false },
+  { "id": "status", "label": "Status", "escape": false, "type": "category" },
+  { "id": "score", "label": "Score", "type": "number", "sprintf": "%.2e" }
+]
+```
+
+次のように動きます。
+
+| 操作                             | 結果                                                      |
+| -------------------------------- | --------------------------------------------------------- |
+| Status の見出しのフィルター（▼） | 一覧に `High` / `Middle` / `Low` が表示される（`search`） |
+| Status のソート                  | `sort` の値の順（High → Middle → Low）に並ぶ              |
+| Score のソート                   | `sort` の数値の順に並ぶ                                   |
+| 検索欄に `strong`                | 0 件になる（HTML のタグは検索の対象外）                   |
+| 検索欄に `Delta`                 | Delta の行が表示される（`name` の `search`）              |
+
+### 注意点
+
+- カテゴリ（`type: "category"`）のフィルターの一覧には、`search` の値が表示されます。
+- `sprintf` は `display` の値にだけ適用されます。`search` / `sort` を省略した場合は、`sprintf` を適用した後の表示用の値が検索・ソートに使われます。数値の順に正しく並べたい場合は、`sort` に数値を指定してください。
+- `link` で指定するリンク先の項目には、URL を文字列で書くことをおすすめします（オブジェクトで書いた場合は `display` の値を使います）。
+- データのダウンロード（JSON / CSV / TSV）では、新しい形式のセルは `search` の値（省略した場合は `display` の値）で出力されます。

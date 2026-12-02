@@ -18,7 +18,7 @@
     {
       "stanza:key": "data-url",
       "stanza:example": "https://raw.githubusercontent.com/togostanza/togostanza-data/main/samples/json/pagination-table.disease-gwas.json",
-      "stanza:description": "Data source URL",
+      "stanza:description": "Data source URL. For JSON, each cell can be a value or an object { display, search, sort } (search and sort fall back to display)",
       "stanza:required": true
     },
     {

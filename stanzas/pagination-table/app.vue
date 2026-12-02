@@ -462,7 +462,7 @@ export default defineComponent({
           filtered,
           (cells) => {
             const cell = cells.find((cell) => cell.column === sortColumn);
-            return cell.value;
+            return cell.sortValue;
           },
           [state.sorting.direction]
         );
@@ -690,10 +690,15 @@ export default defineComponent({
 
         state.allRows = data.map((row, rowIndex) => {
           return state.columns.map((column) => {
+            const { value, searchValue, sortValue } = column.toCellValues(
+              row[column.id]
+            );
             return {
               column,
-              value: column.parseValue(row[column.id]),
-              href: column.href ? row[column.href] : null,
+              value, // for display
+              searchValue,
+              sortValue,
+              href: column.href ? displaySourceOf(row[column.href]) : null,
               charClampOn: true,
               lineClampOn: true,
               rowIndex,
@@ -727,7 +732,7 @@ export default defineComponent({
     });
 
     const json = () => {
-      return state.responseJSON;
+      return toDownloadData(state.responseJSON);
     };
 
     const handleMouseDown = (event) => {
@@ -812,7 +817,19 @@ function createColumnState(columnDef, values) {
   };
 
   if (columnDef.type === "number") {
-    const nums = values.map(Number).filter((value) => !Number.isNaN(value));
+    const parseValue = (val) => {
+      if (columnDef["sprintf"]) {
+        return formattedValue(columnDef["sprintf"], val);
+      } else {
+        return val;
+      }
+    };
+    const toCellValues = createToCellValues(parseValue, Number);
+
+    const nums = values
+      .map((val) => searchCandidateOf(val, toCellValues))
+      .map(Number)
+      .filter((value) => !Number.isNaN(value));
     const minValue = Math.min(...nums);
     const maxValue = Math.max(...nums) < 1 ? 1 : Math.max(...nums);
     const rangeMin = ref(minValue);
@@ -844,13 +861,8 @@ function createColumnState(columnDef, values) {
       inputtingRangeMin,
       inputtingRangeMax,
       isSearchModalShowing: false,
-      parseValue(val) {
-        if (columnDef["sprintf"]) {
-          return formattedValue(columnDef["sprintf"], val);
-        } else {
-          return val;
-        }
-      },
+      parseValue,
+      toCellValues,
 
       isMatch(val) {
         if (Number.isNaN(rangeMin.value) || Number.isNaN(rangeMax.value)) {
@@ -863,9 +875,18 @@ function createColumnState(columnDef, values) {
     const query = ref("");
     const isSearchConditionGiven = computed(() => query.value !== "");
 
+    const parseValue = (val) => {
+      if (columnDef["sprintf"]) {
+        return formattedValue(columnDef["sprintf"], val);
+      } else {
+        return String(val);
+      }
+    };
+    const toCellValues = createToCellValues(parseValue, String);
+
     const filters =
       columnDef.type === "category"
-        ? uniq(values)
+        ? uniq(values.map((val) => searchCandidateOf(val, toCellValues)))
             .sort()
             .map((value) => {
               return reactive({
@@ -887,13 +908,8 @@ function createColumnState(columnDef, values) {
 
     return {
       ...baseProps,
-      parseValue(val) {
-        if (columnDef["sprintf"]) {
-          return formattedValue(columnDef["sprintf"], val);
-        } else {
-          return String(val);
-        }
-      },
+      parseValue,
+      toCellValues,
       query,
       isSearchConditionGiven,
       filters,
@@ -914,12 +930,71 @@ function searchByAllColumns(row, query) {
     return true;
   }
 
-  return row.some(({ value }) => String(value).includes(query));
+  return row.some(({ searchValue }) => String(searchValue).includes(query));
 }
 
 function searchByEachColumn(row) {
   return row.every((cell) => {
-    return cell.column.isMatch(cell.value);
+    return cell.column.isMatch(cell.searchValue);
+  });
+}
+
+// A cell is either a legacy value (string/number), used for display, search and sort,
+// or an object { display, search?, sort? }. search/sort fall back to display.
+function isCellObject(val) {
+  return (
+    val !== null &&
+    typeof val === "object" &&
+    !Array.isArray(val) &&
+    Object.prototype.hasOwnProperty.call(val, "display")
+  );
+}
+
+function displaySourceOf(val) {
+  return isCellObject(val) ? val.display : val;
+}
+
+// sprintf (via parseValue) is applied to display only.
+// normalizeSearch converts an explicit search value to the column's type.
+function createToCellValues(parseValue, normalizeSearch) {
+  return (raw) => {
+    if (!isCellObject(raw)) {
+      const value = parseValue(raw);
+      return { value, searchValue: value, sortValue: value };
+    }
+    const value = parseValue(raw.display);
+    return {
+      value,
+      searchValue:
+        raw.search === undefined || raw.search === null
+          ? value
+          : normalizeSearch(raw.search),
+      sortValue: raw.sort === undefined || raw.sort === null ? value : raw.sort,
+    };
+  };
+}
+
+// Candidates for the number range and category filters.
+// Legacy cells keep the raw value, exactly as before.
+function searchCandidateOf(raw, toCellValues) {
+  return isCellObject(raw) ? toCellValues(raw).searchValue : raw;
+}
+
+// For download: replace new-format cells with search (or display).
+// Returns the original data as is when there is no new-format cell.
+function toDownloadData(data) {
+  if (
+    !Array.isArray(data) ||
+    !data.some((row) => Object.values(row).some(isCellObject))
+  ) {
+    return data;
+  }
+  return data.map((row) => {
+    const converted = {};
+    for (const [key, val] of Object.entries(row)) {
+      converted[key] = isCellObject(val) ? val.search ?? val.display : val;
+    }
+    return converted;
   });
 }
 
