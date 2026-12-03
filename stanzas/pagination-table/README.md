@@ -1,17 +1,15 @@
 # Table with pagination
 
-## MetaStanza の表データにおけるカラム設定
+## Column settings
 
-MetaStanza の[Pagination table](https://togostanza.github.io/metastanza/pagination-table.html)において、表データのカラムの設定をするためには「columns」の Parameter を設定します。
+Use the `columns` parameter to set the columns of the table. Write it in JSON format, as in this example:
 
-columns は、以下のように JSON 形式で設定します。
-
-```
+```json
 [
   {
     "id": "id",
     "label": "Accession",
-    "link": "uniprot",
+    "link": "uniprot"
   },
   {
     "id": "mnemonic",
@@ -19,7 +17,7 @@ columns は、以下のように JSON 形式で設定します。
   },
   {
     "id": "name",
-    "label": "Proteinname",
+    "label": "Protein name",
     "escape": false
   },
   {
@@ -30,86 +28,70 @@ columns は、以下のように JSON 形式で設定します。
   },
   {
     "id": "location_name",
-    "label": "Subcellularlocation",
+    "label": "Subcellular location",
     "link": "location_uniprot",
     "target": "blank",
     "type": "category",
-    "rowspan": true,
-    "lineClamp": 1
+    "rowspan": true
   }
 ]
 ```
 
-各オブジェクトが、ひとつのカラムに該当します。
+Each object is one column. The columns are shown in the order of the objects.
 
-columns に設定する JSON をカスタマイズすることで、以下の項目を指定することができます。
+### Column options
 
-### カラムの表示順番
+- `id` (required)
+  - The key of the data to show in the column.
+- `label` (required)
+  - The column name shown in the table header.
+- `link` (optional)
+  - Adds a link to the text in the column. Set the key of the data that has the link URL.
+- `target` (optional)
+  - Where to open the link. Write the value without the leading `_` (the stanza adds it: `blank` becomes `_blank`). The default is `blank`.
+    - `blank`: a new tab or window
+    - `self`: the same frame as the table
+    - `parent`: the parent frame, when the page is inside an iframe
+    - `top`: the whole tab, when the page is inside an iframe
+- `class` (optional)
+  - A class name to add to the cells in the column.
+- `type` (optional)
+  - The data type of the column. The search UI of the column changes with the type.
+    - Not set (default): text. You can search the column with a text box.
+    - `number`: numbers. You can set a range with a slider or by typing the values.
+    - `category`: data with a limited set of values, such as blood type. In addition to the text box, you can filter the values with checkboxes. Click the filter icon in the column header.
+- `escape` (optional)
+  - Set `false` to show the text as HTML. The default is `true`.
+- `rowspan` (optional)
+  - Set `true` to merge cells when the same value continues in the rows below. The default is `false`.
+- `char-clamp` (optional)
+  - The maximum number of characters to show. Longer text is cut with "…". Click the text to show or hide the rest. This does not cut text in columns with `"escape": false`.
+- `align` (optional)
+  - The horizontal position of the text: `center` or `right`. The default is left.
+- `sprintf` (optional)
+  - The format of numbers, such as `%.2e`. See [sprintf-js](https://www.npmjs.com/package/sprintf-js) for details.
 
-オブジェクトが記載された順番で、Pagination table のカラムが並びます。
+### Settings outside `columns`
 
-### 各カラムの設定
+- To fix columns on the left side, use the `fixed-columns` parameter. For example, `2` fixes the first two columns.
+- To change the maximum number of lines in a cell, use the `--togostanza-line_clamp` style.
 
-Pagination table の各カラムにおいて、以下の項目を設定することができます。
+## Separate values for display, search and sort
 
-- `id` （必須）
-  - 該当のカラムに割り当てたいプロパティの Key 名を記載します。
-- `label` （必須）
-  - カラムの表示名を記載します。
-- `link` （任意）
-  - カラムの文字上にリンクを貼りたい場合に設定します。リンク情報を持つプロパティの Key 名を記載します。
-- `target` （任意）
-  - カラムにリンクを貼る場合の、target 属性を設定することができます。先頭の `_` を付けずに書きます（スタンザが `_` を付けます。例：`blank` → `_blank`）。target が指定されていない場合は、`blank` が適用されます。
-    - `blank` ：常に名前無しのウィンドウを新規に開いて、そこに表示します。
-    - `self` ：自分自身のウィンドウ(フレーム)に表示します。
-    - `top` ：ウィンドウがフレームに分割されていれば、分割を全て解除して、そこに表示します。
-    - `parent` ：ウィンドウがフレームに分割されていれば、1 段だけ分割を解除して、その親フレームに表示します。
-- `class` （任意）
-  - カラムに任意の class 名を付与したい場合に、その class 名を設定します。
-- `type` （任意）
-  - カラムのデータ型を記載します。指定できるデータ型は以下のとおりです。指定されるデータ型に応じて、カラムごとの検索 UI が適切なものに変わります。
-    - 文字列 (デフォルト)
-      - type が記載されていない場合は、文字列データとして解釈されます。文字列データが格納されるカラムの検索 UI は、テキストの入力欄になります。
-    - `number` 数値
-      - 数値データが格納されるカラムの検索 UI は、数値の範囲を指定できるスライダーになります。テキストによって範囲指定を行うこともできます。
-    - `category` カテゴリカルデータ
-      - カテゴリーの集まりからなるデータが想定される場合など、カテゴリカルデータの場合に指定します（例：血液型、性別など）。カテゴリカルデータが格納されるカラムにおいては、見出しの ▼ から、チェックボックスで絞り込めます。
-- `escape` （任意）
-  - カラムのテキストをエスケープする・しないを boolean によって設定します。
-    - 該当カラムのテキストを html タグとして解釈させたい場合、false を記載します。
-    - escape が指定されていないカラムは、デフォルト値の true が適用されます。
-- `rowspan` （任意）
-  - 任意のカラムにおいて、同じ値が上下に並ぶ際にセルを結合することができます。
-    - セルの結合（rowspan）する・しないを boolean で設定します。rowspan が指定されていないカラムは、デフォルト値の false が適用されます。
-- `lineClamp`（任意）
-  - カラムの文字を省略したい場合に設定します。最大行数を指定し、省略箇所は「…」クリックで開閉できます。
-- `charClamp`（任意）
-  - カラムの文字を省略したい場合に設定します。最大文字数を指定し、省略箇所は「…」クリックで開閉できます。
-- `align`（任意）
-  - 任意のカラムにおいて、横方向の配置を設定できます。
-    - 左揃え（デフォルト）
-    - `center` ：中央揃え
-    - `right` ：右揃え
-- `fixed`
-  - 固定したいカラム数を指定できます。指定した場合、一番左から指定した数分のカラムが固定されます。
-- `sprintf`（任意）
-  - 指定に合わせて目的のフォーマットに変換したい場合に設定します。詳細な設定項目は[こちら](https://www.npmjs.com/package/sprintf-js)をご確認ください。
+When `data-type` is `json`, a cell can have separate values for display, search and sort.
 
-## 表示・検索・ソート用データの分離
+### Cell format
 
-`data-type` が `json` の場合、セルの値に、表示用・検索用・ソート用のデータを別々に指定できます。
+| Format                    | Example                                                                       | Meaning                                                |
+| ------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| String or number          | `"Pathogenic"`                                                                | The same value is used for display, search and sort    |
+| Object that has `display` | `{ "display": "<span>Pathogenic</span>", "search": "Pathogenic", "sort": 1 }` | Different values are used for display, search and sort |
 
-### セルの書き方
+- `display` (required): the value to show. In columns with `"escape": false`, it is shown as HTML.
+- `search` (optional): the value used for the search box, column search, number range and category filter. If it is not set, the `display` value is used.
+- `sort` (optional): the value used for sorting. If it is not set, the `display` value is used.
 
-| 書き方                       | 例                                                                            | 意味                                         |
-| ---------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------- |
-| 文字列・数値（従来の形式）   | `"Pathogenic"`                                                                | 表示・検索・ソートのすべてに同じ値を使います |
-| `display` を持つオブジェクト | `{ "display": "<span>Pathogenic</span>", "search": "Pathogenic", "sort": 1 }` | 表示・検索・ソートに別々の値を使います       |
-
-- `display`（必須）：表示に使う値です。`escape: false` の列では HTML として表示されます。
-- `search`（任意）：検索（全列検索・列ごとの検索・数値の範囲・カテゴリのフィルター）に使う値です。省略すると `display` の値を使います。
-- `sort`（任意）：ソートに使う値です。省略すると `display` の値を使います。
-- 従来の形式の JSON も、変更なしでそのまま使えます。1 つの列の中で、従来の形式と新しい形式を混ぜて書くこともできます。
+Existing JSON data works without any changes. You can also use both formats in the same column.
 
 ```json
 [
@@ -125,7 +107,7 @@ Pagination table の各カラムにおいて、以下の項目を設定するこ
 ]
 ```
 
-この JSON に合わせる `columns` の例です。`status` の列は `type: "category"` なので、見出しにフィルター（▼）が表示されます。
+This is an example of `columns` for the data above. The `status` column has `"type": "category"`, so a filter icon is shown in its header.
 
 ```json
 [
@@ -135,9 +117,9 @@ Pagination table の各カラムにおいて、以下の項目を設定するこ
 ]
 ```
 
-### サンプルデータで試す
+### Try it with sample data
 
-このページの「Parameters」タブで、`data-url` と `columns` を次の値にすると、サンプルデータで動きを確認できます。
+To try this feature, set the following values in the "Parameters" tab of this page.
 
 `data-url`
 
@@ -156,19 +138,17 @@ https://togostanza.github.io/metastanza-devel/pagination-table/assets/new-format
 ]
 ```
 
-次のように動きます。
+| Action                          | Result                                                          |
+| ------------------------------- | --------------------------------------------------------------- |
+| Click the filter icon of Status | The list shows `High`, `Low` and `Middle` (the `search` values) |
+| Sort by Status                  | The rows are sorted by the `sort` values (High, Middle, Low)    |
+| Sort by Score                   | The rows are sorted by number                                   |
+| Type `strong` in the search box | No rows are found, because HTML tags are not searched           |
+| Type `Delta` in the search box  | The Delta row is found (the `search` value of `name`)           |
 
-| 操作                             | 結果                                                      |
-| -------------------------------- | --------------------------------------------------------- |
-| Status の見出しのフィルター（▼） | 一覧に `High` / `Middle` / `Low` が表示される（`search`） |
-| Status のソート                  | `sort` の値の順（High → Middle → Low）に並ぶ              |
-| Score のソート                   | `sort` の数値の順に並ぶ                                   |
-| 検索欄に `strong`                | 0 件になる（HTML のタグは検索の対象外）                   |
-| 検索欄に `Delta`                 | Delta の行が表示される（`name` の `search`）              |
+### Notes
 
-### 注意点
-
-- カテゴリ（`type: "category"`）のフィルターの一覧には、`search` の値が表示されます。
-- `sprintf` は `display` の値にだけ適用されます。`search` / `sort` を省略した場合は、`sprintf` を適用した後の表示用の値が検索・ソートに使われます。数値の順に正しく並べたい場合は、`sort` に数値を指定してください。
-- `link` で指定するリンク先の項目には、URL を文字列で書くことをおすすめします（オブジェクトで書いた場合は `display` の値を使います）。
-- データのダウンロード（JSON / CSV / TSV）では、新しい形式のセルは `search` の値（省略した場合は `display` の値）で出力されます。
+- The category filter shows the `search` values.
+- `sprintf` changes only the `display` value. If `search` or `sort` is not set, the formatted value is used for it. To sort by number, set a number in `sort`.
+- We recommend writing link URLs (the data set in `link`) as strings. If a URL is written as an object, its `display` value is used.
+- In downloaded data (JSON, CSV and TSV), a cell in the object format is saved as its `search` value, or its `display` value if `search` is not set.
