@@ -1,125 +1,135 @@
 # Table with pagination
 
-## Column settings
+This stanza shows your data as a table. Users can search, sort and filter the rows, move between pages, and download the data.
 
-Use the `columns` parameter to set the columns of the table. Write it in JSON format, as in this example:
+## Quick start
 
-```json
-[
-  {
-    "id": "id",
-    "label": "Accession",
-    "link": "uniprot"
-  },
-  {
-    "id": "mnemonic",
-    "label": "Mnemonic"
-  },
-  {
-    "id": "name",
-    "label": "Protein name",
-    "escape": false
-  },
-  {
-    "id": "mass",
-    "label": "Mass",
-    "type": "number",
-    "class": "num"
-  },
-  {
-    "id": "location_name",
-    "label": "Subcellular location",
-    "link": "location_uniprot",
-    "target": "blank",
-    "type": "category",
-    "rowspan": true
-  }
-]
-```
+Set these three parameters in the "Parameters" tab.
 
-Each object is one column. The columns are shown in the order of the objects.
+| Parameter   | What to set                                         |
+| ----------- | --------------------------------------------------- |
+| `data-url`  | The URL of your data                                |
+| `data-type` | `json`, `csv`, `tsv` or `sparql-results-json`       |
+| `columns`   | The columns to show, in JSON format (example below) |
 
-### Column options
-
-- `id` (required)
-  - The key of the data to show in the column.
-- `label` (required)
-  - The column name shown in the table header.
-- `link` (optional)
-  - Adds a link to the text in the column. Set the key of the data that has the link URL.
-- `target` (optional)
-  - Where to open the link. Write the value without the leading `_` (the stanza adds it: `blank` becomes `_blank`). The default is `blank`.
-    - `blank`: a new tab or window
-    - `self`: the same frame as the table
-    - `parent`: the parent frame, when the page is inside an iframe
-    - `top`: the whole tab, when the page is inside an iframe
-- `class` (optional)
-  - A class name to add to the cells in the column.
-- `type` (optional)
-  - The data type of the column. The search UI of the column changes with the type.
-    - Not set (default): text. You can search the column with a text box.
-    - `number`: numbers. You can set a range with a slider or by typing the values.
-    - `category`: data with a limited set of values, such as blood type. In addition to the text box, you can filter the values with checkboxes. Click the filter icon in the column header.
-- `escape` (optional)
-  - Set `false` to show the text as HTML. The default is `true`.
-- `rowspan` (optional)
-  - Set `true` to merge cells when the same value continues in the rows below. The default is `false`.
-- `char-clamp` (optional)
-  - The maximum number of characters to show. Longer text is cut with "…". Click the text to show or hide the rest. This does not cut text in columns with `"escape": false`.
-- `align` (optional)
-  - The horizontal position of the text: `center` or `right`. The default is left.
-- `sprintf` (optional)
-  - The format of numbers, such as `%.2e`. See [sprintf-js](https://www.npmjs.com/package/sprintf-js) for details.
-
-### Settings outside `columns`
-
-- To fix columns on the left side, use the `fixed-columns` parameter. For example, `2` fixes the first two columns.
-- To change the maximum number of lines in a cell, use the `--togostanza-line_clamp` style.
-
-## Separate values for display, search and sort
-
-When `data-type` is `json`, a cell can have separate values for display, search and sort.
-
-### Cell format
-
-| Format                    | Example                                                                       | Meaning                                                |
-| ------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| String or number          | `"Pathogenic"`                                                                | The same value is used for display, search and sort    |
-| Object that has `display` | `{ "display": "<span>Pathogenic</span>", "search": "Pathogenic", "sort": 1 }` | Different values are used for display, search and sort |
-
-- `display` (required): the value to show. In columns with `"escape": false`, it is shown as HTML.
-- `search` (optional): the value used for the search box, column search, number range and category filter. If it is not set, the `display` value is used.
-- `sort` (optional): the value used for sorting. If it is not set, the `display` value is used.
-
-Existing JSON data works without any changes. You can also use both formats in the same column.
+For example, your data has three keys and a URL:
 
 ```json
 [
   {
     "name": "Alpha",
-    "status": {
-      "display": "<strong>High</strong>",
-      "search": "High",
-      "sort": 1
-    },
-    "score": { "display": 0.00123, "sort": 0.00123 }
+    "group": "A",
+    "score": 12,
+    "page": "https://example.com/alpha"
+  },
+  {
+    "name": "Bravo",
+    "group": "B",
+    "score": 5,
+    "page": "https://example.com/bravo"
   }
 ]
 ```
 
-This is an example of `columns` for the data above. The `status` column has `"type": "category"`, so a filter icon is shown in its header.
+Write one object for each column. `id` is the key in your data, and `label` is the column name in the table.
 
 ```json
 [
-  { "id": "name", "label": "Name" },
-  { "id": "status", "label": "Status", "escape": false, "type": "category" },
-  { "id": "score", "label": "Score", "type": "number", "sprintf": "%.2e" }
+  { "id": "name", "label": "Name", "link": "page" },
+  { "id": "group", "label": "Group", "type": "category" },
+  { "id": "score", "label": "Score", "type": "number" }
 ]
 ```
 
-### Try it with sample data
+The table looks like this:
 
-To try this feature, set the following values in the "Parameters" tab of this page.
+| Name                               | Group | Score |
+| ---------------------------------- | ----- | ----- |
+| [Alpha](https://example.com/alpha) | A     | 12    |
+| [Bravo](https://example.com/bravo) | B     | 5     |
+
+The columns are shown in the order you write them.
+
+## Column options
+
+\* Required
+
+| Option       | What it does                                                                    | Values                                                         | Example                |
+| ------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------- |
+| `id` \*      | Chooses the data to show                                                        | A key in your data                                             | `"id": "name"`         |
+| `label` \*   | Sets the column name in the table                                               | Any text                                                       | `"label": "Name"`      |
+| `type`       | Changes how users search the column (see "Search types" below)                  | Not set (text, default), `number`, `category`                  | `"type": "number"`     |
+| `link`       | Adds a link to the text                                                         | The key that has the URL                                       | `"link": "page"`       |
+| `target`     | Chooses where the link opens                                                    | `blank` (new tab, default), `self` (same tab), `parent`, `top` | `"target": "self"`     |
+| `escape`     | Shows the text as HTML when it is `false`. Use `false` only with data you trust | `true` (default), `false`                                      | `"escape": false`      |
+| `align`      | Sets the text position                                                          | Not set (left, default), `center`, `right`                     | `"align": "right"`     |
+| `sprintf`    | Changes the format of numbers. In this example, `0.00123` becomes `1.23e-3`     | A [sprintf format](https://www.npmjs.com/package/sprintf-js)   | `"sprintf": "%.2e"`    |
+| `char-clamp` | Cuts long text. It does not work with `"escape": false`                         | The maximum number of characters                               | `"char-clamp": 20`     |
+| `rowspan`    | Merges cells when the rows below have the same value                            | `true`, `false` (default)                                      | `"rowspan": true`      |
+| `class`      | Adds a class name to the cells, for your own CSS                                | Any class name                                                 | `"class": "my-column"` |
+
+### Search types
+
+The box above the table searches all columns. To search one column, click the search icon in its header.
+
+| `type`       | How users search                                                           |
+| ------------ | -------------------------------------------------------------------------- |
+| (not set)    | Type text                                                                  |
+| `"number"`   | Choose a range of numbers                                                  |
+| `"category"` | Type text, or click the filter icon in the column header and choose values |
+
+Text search is case-sensitive: `alpha` does not find `Alpha`.
+
+## Use different values for display, search and sort
+
+A cell can have three values. Each one is used at a different time.
+
+| Key       | Used when users...                   | Example           |
+| --------- | ------------------------------------ | ----------------- |
+| `display` | look at the table                    | **High** (in red) |
+| `search`  | search, filter or download the table | `High`            |
+| `sort`    | sort the column                      | `1`               |
+
+Write them in your data like this. This works when `data-type` is `json`.
+
+```json
+{
+  "status": {
+    "display": "<strong style=\"color: red\">High</strong>",
+    "search": "High",
+    "sort": 1
+  }
+}
+```
+
+To show HTML like this, also set `"escape": false` for the column.
+
+People who view the table do not need to set anything.
+
+### When do I need `search`?
+
+Use it when `display` has HTML. Without `search`, the HTML tags are searched too: typing `strong` finds this cell. With `"search": "High"`, only `High` is searched.
+
+### When do I need `sort`?
+
+Use it when alphabetical order is not the order you want. `sort` is a number that sets the order. It is not shown in the table.
+
+|                                                | Order                              |
+| ---------------------------------------------- | ---------------------------------- |
+| Without `sort`                                 | High → Low → Middle (alphabetical) |
+| With `sort` (High: `1`, Middle: `2`, Low: `3`) | High → Middle → Low                |
+
+### Can I keep using my current data?
+
+Yes. You do not need to change it. If a cell has only one value, such as `"status": "High"`, that value is used for display, search, sort and download.
+
+You can also leave out `search` or `sort`. Then the `display` value is used instead.
+
+Write link URLs as one value, too.
+
+### Try it
+
+Set these values in the "Parameters" tab.
 
 `data-url`
 
@@ -138,17 +148,13 @@ https://togostanza.github.io/metastanza-devel/pagination-table/assets/new-format
 ]
 ```
 
-| Action                          | Result                                                          |
-| ------------------------------- | --------------------------------------------------------------- |
-| Click the filter icon of Status | The list shows `High`, `Low` and `Middle` (the `search` values) |
-| Sort by Status                  | The rows are sorted by the `sort` values (High, Middle, Low)    |
-| Sort by Score                   | The rows are sorted by number                                   |
-| Type `strong` in the search box | No rows are found, because HTML tags are not searched           |
-| Type `Delta` in the search box  | The Delta row is found (the `search` value of `name`)           |
+- Sort by Status: the order is High → Middle → Low, not alphabetical.
+- Search for `strong`: no rows are found, because the HTML tags are not searched.
 
-### Notes
+## Tips
 
-- The category filter shows the `search` values.
-- `sprintf` changes only the `display` value. If `search` or `sort` is not set, the formatted value is used for it. To sort by number, set a number in `sort`.
-- We recommend writing link URLs (the data set in `link`) as strings. If a URL is written as an object, its `display` value is used.
-- In downloaded data (JSON, CSV and TSV), a cell in the object format is saved as its `search` value, or its `display` value if `search` is not set.
+| I want to...                                  | How                                                                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Keep the left columns in view while scrolling | Set the number of columns in the `fixed-columns` parameter                                                              |
+| Show more lines of text in a cell             | Change `--togostanza-line_clamp` in the "Styles" tab                                                                    |
+| Sort numbers correctly                        | In JSON, write numbers without quotes (`12`, not `"12"`). If the column uses `sprintf`, also write the number in `sort` |
