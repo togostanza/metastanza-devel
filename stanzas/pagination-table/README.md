@@ -12,7 +12,7 @@ Set these three parameters in the "Parameters" tab.
 | `data-type` | `json`, `csv`, `tsv` or `sparql-results-json`       |
 | `columns`   | The columns to show, in JSON format (example below) |
 
-For example, your data has three keys and a URL:
+For example, your data looks like this:
 
 ```json
 [
@@ -48,25 +48,25 @@ The table looks like this:
 | [Alpha](https://example.com/alpha) | A     | 12    |
 | [Bravo](https://example.com/bravo) | B     | 5     |
 
-The columns are shown in the order you write them.
+The columns are shown in the order you write them. `page` is not a column here, because it is only used for the links in `Name`.
 
 ## Column options
 
 \* Required
 
-| Option       | What it does                                                                                 | Values                                                         | Example                |
-| ------------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------- |
-| `id` \*      | Chooses the data to show                                                                     | A key in your data                                             | `"id": "name"`         |
-| `label` \*   | Sets the column name in the table                                                            | Any text                                                       | `"label": "Name"`      |
-| `type`       | Changes how users search the column (see "Search types" below)                               | Not set (text, default), `number`, `category`                  | `"type": "number"`     |
-| `link`       | Adds a link to the text                                                                      | The key that has the URL                                       | `"link": "page"`       |
-| `target`     | Chooses where the link opens                                                                 | `blank` (new tab, default), `self` (same tab), `parent`, `top` | `"target": "self"`     |
-| `escape`     | Set `false` when the data has HTML, such as colors or links. Use it only with data you trust | `true` (default), `false`                                      | `"escape": false`      |
-| `align`      | Sets the text position                                                                       | Not set (left, default), `center`, `right`                     | `"align": "right"`     |
-| `sprintf`    | Changes the format of numbers. In this example, `0.00123` becomes `1.23e-3`                  | A [sprintf format](https://www.npmjs.com/package/sprintf-js)   | `"sprintf": "%.2e"`    |
-| `char-clamp` | Cuts long text. It does not work with `"escape": false`                                      | The maximum number of characters                               | `"char-clamp": 20`     |
-| `rowspan`    | Merges cells when the rows below have the same value                                         | `true`, `false` (default)                                      | `"rowspan": true`      |
-| `class`      | Adds a class name to the cells, for your own CSS                                             | Any class name                                                 | `"class": "my-column"` |
+| Option       | What it does                                                                                     | Values                                                         | Example                |
+| ------------ | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ---------------------- |
+| `id` \*      | Chooses the data to show                                                                         | A key in your data                                             | `"id": "name"`         |
+| `label` \*   | Sets the column name in the table                                                                | Any text                                                       | `"label": "Name"`      |
+| `type`       | Changes how users search the column (see "Search types" below)                                   | Not set (text, default), `number`, `category`                  | `"type": "number"`     |
+| `link`       | Adds a link to the text                                                                          | The key that has the URL                                       | `"link": "page"`       |
+| `target`     | Chooses where the link opens                                                                     | `blank` (new tab, default), `self` (same tab), `parent`, `top` | `"target": "self"`     |
+| `escape`     | Set `false` when the data has HTML, such as colors or bold text. Use it only with data you trust | `true` (default), `false`                                      | `"escape": false`      |
+| `align`      | Sets the text position                                                                           | Not set (left, default), `center`, `right`                     | `"align": "right"`     |
+| `sprintf`    | Changes the format of numbers. In this example, `0.00123` becomes `1.23e-3`                      | A [sprintf format](https://www.npmjs.com/package/sprintf-js)   | `"sprintf": "%.2e"`    |
+| `char-clamp` | Cuts long text. It does not work with `"escape": false`                                          | The maximum number of characters                               | `"char-clamp": 20`     |
+| `rowspan`    | Merges cells when the rows below have the same value                                             | `true`, `false` (default)                                      | `"rowspan": true`      |
+| `class`      | Adds a class name to the cells, for your own CSS                                                 | Any class name                                                 | `"class": "my-column"` |
 
 ### Search types
 
@@ -80,9 +80,9 @@ The box above the table searches all columns. To search one column, click the se
 
 ## Data format
 
-### Basic: data only
+### Basic: one value in each cell
 
-Write one value in each cell. This is all you need to use the table.
+This is all you need to use the table.
 
 ```json
 [
@@ -91,9 +91,13 @@ Write one value in each cell. This is all you need to use the table.
 ]
 ```
 
+`name` and `status` are only examples. You can use any key names. Set the same names as `id` in `columns`.
+
 ### Advanced: add `display`, `search` and `sort`
 
-To decorate the text (for example, with colors) or to choose the sort order, write an object instead of one value. Use it only in the columns that need it. This works when `data-type` is `json`.
+To decorate the text (for example, with colors) or to choose the sort order, write an object with `display`, `search` and `sort` instead of one value. You can use it for any key, but only where you need it.
+
+This works only when `data-type` is `json`.
 
 ```json
 [
@@ -117,11 +121,11 @@ If `display` has HTML, **also set `"escape": false` in `columns`**. Without it, 
 ]
 ```
 
-| Key       | Used to...                  | When to write it                                  | Example           |
-| --------- | --------------------------- | ------------------------------------------------- | ----------------- |
-| `display` | show the text in the table  | Always                                            | **High** (in red) |
-| `search`  | search, filter and download | When `display` has HTML                           | `High`            |
-| `sort`    | sort the column             | When alphabetical order is not the order you want | `1`               |
+| Key       | Used to...                  | When to write it                                                                                              | Example           |
+| --------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `display` | show the text in the table  | Always                                                                                                        | **High** (in red) |
+| `search`  | search, filter and download | When `display` has HTML                                                                                       | `High`            |
+| `sort`    | sort the column             | When `display` has HTML, when the column uses `sprintf`, or when alphabetical order is not the order you want | `1`               |
 
 If you do not write `search` or `sort`, the `display` value is used.
 
@@ -158,8 +162,19 @@ https://togostanza.github.io/metastanza-devel/pagination-table/assets/new-format
 
 ## Tips
 
-| I want to...                                  | How                                                                                                                     |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Keep the left columns in view while scrolling | Set the number of columns in the `fixed-columns` parameter                                                              |
-| Show more lines of text in a cell             | Change `--togostanza-line_clamp` in the "Styles" tab                                                                    |
-| Sort numbers correctly                        | In JSON, write numbers without quotes (`12`, not `"12"`). If the column uses `sprintf`, also write the number in `sort` |
+| I want to...                                  | How                                                        |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| Keep the left columns in view while scrolling | Set the number of columns in the `fixed-columns` parameter |
+| Show more lines of text in a cell             | Change `--togostanza-line_clamp` in the "Styles" tab       |
+| Sort numbers correctly                        | In JSON, write numbers without quotes (`12`, not `"12"`)   |
+| Sort numbers in a column that uses `sprintf`  | Write the original number in `sort` (example below)        |
+
+### Sort numbers in a column that uses `sprintf`
+
+`sprintf` changes numbers to text, so they are sorted as text. To sort them as numbers, write `sort`:
+
+```json
+{ "score": { "display": 12, "sort": 12 } }
+```
+
+With `"sprintf": "%.2e"`, the table shows `1.20e+1` but sorts by `12`.
