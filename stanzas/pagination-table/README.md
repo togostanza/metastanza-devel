@@ -138,27 +138,46 @@ For example, `sort` changes the order like this:
 
 ### Try the advanced format
 
-Set these values in the "Parameters" tab.
+This example shows the elements in the human body and uses all the column options. Set these values in the "Parameters" tab.
 
 `data-url`
 
 ```
-https://togostanza.github.io/metastanza-devel/pagination-table/assets/new-format-sample.json
+https://togostanza.github.io/metastanza-devel/pagination-table/assets/sample-advanced.json
 ```
 
 `columns`
 
 ```json
 [
-  { "id": "id", "label": "ID" },
-  { "id": "name", "label": "Name", "escape": false },
-  { "id": "status", "label": "Status", "escape": false, "type": "category" },
-  { "id": "score", "label": "Score", "type": "number", "sprintf": "%.2e" }
+  { "id": "name", "label": "Element", "link": "url", "target": "blank" },
+  { "id": "symbol", "label": "Symbol", "align": "center", "class": "symbol" },
+  {
+    "id": "amount",
+    "label": "Amount in the body",
+    "type": "category",
+    "rowspan": true,
+    "escape": false
+  },
+  {
+    "id": "number",
+    "label": "Atomic number",
+    "type": "number",
+    "align": "right"
+  },
+  {
+    "id": "mass",
+    "label": "Atomic mass",
+    "type": "number",
+    "align": "right",
+    "sprintf": "%.2f"
+  },
+  { "id": "electrons", "label": "Electrons", "escape": false },
+  { "id": "role", "label": "Role in the body", "char-clamp": 30 }
 ]
 ```
 
-- Sort by Status: the order is High → Middle → Low, not alphabetical.
-- Search for `strong`: no rows are found, because the HTML tags are not searched.
+Sort by "Amount in the body": the order is High → Middle → Low, not alphabetical.
 
 ## Tips
 
