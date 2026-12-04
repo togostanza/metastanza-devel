@@ -54,19 +54,19 @@ The columns are shown in the order you write them.
 
 \* Required
 
-| Option       | What it does                                                                    | Values                                                         | Example                |
-| ------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------- |
-| `id` \*      | Chooses the data to show                                                        | A key in your data                                             | `"id": "name"`         |
-| `label` \*   | Sets the column name in the table                                               | Any text                                                       | `"label": "Name"`      |
-| `type`       | Changes how users search the column (see "Search types" below)                  | Not set (text, default), `number`, `category`                  | `"type": "number"`     |
-| `link`       | Adds a link to the text                                                         | The key that has the URL                                       | `"link": "page"`       |
-| `target`     | Chooses where the link opens                                                    | `blank` (new tab, default), `self` (same tab), `parent`, `top` | `"target": "self"`     |
-| `escape`     | Shows the text as HTML when it is `false`. Use `false` only with data you trust | `true` (default), `false`                                      | `"escape": false`      |
-| `align`      | Sets the text position                                                          | Not set (left, default), `center`, `right`                     | `"align": "right"`     |
-| `sprintf`    | Changes the format of numbers. In this example, `0.00123` becomes `1.23e-3`     | A [sprintf format](https://www.npmjs.com/package/sprintf-js)   | `"sprintf": "%.2e"`    |
-| `char-clamp` | Cuts long text. It does not work with `"escape": false`                         | The maximum number of characters                               | `"char-clamp": 20`     |
-| `rowspan`    | Merges cells when the rows below have the same value                            | `true`, `false` (default)                                      | `"rowspan": true`      |
-| `class`      | Adds a class name to the cells, for your own CSS                                | Any class name                                                 | `"class": "my-column"` |
+| Option       | What it does                                                                                 | Values                                                         | Example                |
+| ------------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------- |
+| `id` \*      | Chooses the data to show                                                                     | A key in your data                                             | `"id": "name"`         |
+| `label` \*   | Sets the column name in the table                                                            | Any text                                                       | `"label": "Name"`      |
+| `type`       | Changes how users search the column (see "Search types" below)                               | Not set (text, default), `number`, `category`                  | `"type": "number"`     |
+| `link`       | Adds a link to the text                                                                      | The key that has the URL                                       | `"link": "page"`       |
+| `target`     | Chooses where the link opens                                                                 | `blank` (new tab, default), `self` (same tab), `parent`, `top` | `"target": "self"`     |
+| `escape`     | Set `false` when the data has HTML, such as colors or links. Use it only with data you trust | `true` (default), `false`                                      | `"escape": false`      |
+| `align`      | Sets the text position                                                                       | Not set (left, default), `center`, `right`                     | `"align": "right"`     |
+| `sprintf`    | Changes the format of numbers. In this example, `0.00123` becomes `1.23e-3`                  | A [sprintf format](https://www.npmjs.com/package/sprintf-js)   | `"sprintf": "%.2e"`    |
+| `char-clamp` | Cuts long text. It does not work with `"escape": false`                                      | The maximum number of characters                               | `"char-clamp": 20`     |
+| `rowspan`    | Merges cells when the rows below have the same value                                         | `true`, `false` (default)                                      | `"rowspan": true`      |
+| `class`      | Adds a class name to the cells, for your own CSS                                             | Any class name                                                 | `"class": "my-column"` |
 
 ### Search types
 
@@ -78,56 +78,61 @@ The box above the table searches all columns. To search one column, click the se
 | `"number"`   | Choose a range of numbers                                                  |
 | `"category"` | Type text, or click the filter icon in the column header and choose values |
 
-Text search is case-sensitive: `alpha` does not find `Alpha`.
+## Data format
 
-## Use different values for display, search and sort
+### Basic: data only
 
-A cell can have three values. Each one is used at a different time.
-
-| Key       | Used when users...                   | Example           |
-| --------- | ------------------------------------ | ----------------- |
-| `display` | look at the table                    | **High** (in red) |
-| `search`  | search, filter or download the table | `High`            |
-| `sort`    | sort the column                      | `1`               |
-
-Write them in your data like this. This works when `data-type` is `json`.
+Write one value in each cell. This is all you need to use the table.
 
 ```json
-{
-  "status": {
-    "display": "<strong style=\"color: red\">High</strong>",
-    "search": "High",
-    "sort": 1
-  }
-}
+[
+  { "name": "Alpha", "status": "High" },
+  { "name": "Bravo", "status": "Low" }
+]
 ```
 
-To show HTML like this, also set `"escape": false` for the column.
+### Advanced: add `display`, `search` and `sort`
 
-People who view the table do not need to set anything.
+To decorate the text (for example, with colors) or to choose the sort order, write an object instead of one value. Use it only in the columns that need it. This works when `data-type` is `json`.
 
-### When do I need `search`?
+```json
+[
+  {
+    "name": "Alpha",
+    "status": {
+      "display": "<strong style=\"color: red\">High</strong>",
+      "search": "High",
+      "sort": 1
+    }
+  }
+]
+```
 
-Use it when `display` has HTML. Without `search`, the HTML tags are searched too: typing `strong` finds this cell. With `"search": "High"`, only `High` is searched.
+If `display` has HTML, **also set `"escape": false` in `columns`**. Without it, the tags are shown as text.
 
-### When do I need `sort`?
+```json
+[
+  { "id": "name", "label": "Name" },
+  { "id": "status", "label": "Status", "escape": false }
+]
+```
 
-Use it when alphabetical order is not the order you want. `sort` is a number that sets the order. It is not shown in the table.
+| Key       | Used to...                  | When to write it                                  | Example           |
+| --------- | --------------------------- | ------------------------------------------------- | ----------------- |
+| `display` | show the text in the table  | Always                                            | **High** (in red) |
+| `search`  | search, filter and download | When `display` has HTML                           | `High`            |
+| `sort`    | sort the column             | When alphabetical order is not the order you want | `1`               |
+
+If you do not write `search` or `sort`, the `display` value is used.
+
+For example, `sort` changes the order like this:
 
 |                                                | Order                              |
 | ---------------------------------------------- | ---------------------------------- |
 | Without `sort`                                 | High → Low → Middle (alphabetical) |
 | With `sort` (High: `1`, Middle: `2`, Low: `3`) | High → Middle → Low                |
 
-### Can I keep using my current data?
-
-Yes. You do not need to change it. If a cell has only one value, such as `"status": "High"`, that value is used for display, search, sort and download.
-
-You can also leave out `search` or `sort`. Then the `display` value is used instead.
-
-Write link URLs as one value, too.
-
-### Try it
+### Try the advanced format
 
 Set these values in the "Parameters" tab.
 

@@ -903,7 +903,7 @@ function createColumnState(columnDef, values) {
 
     const search = (val) => {
       const q = query.value;
-      return q ? val.includes(q) : true;
+      return q ? includesIgnoreCase(val, q) : true;
     };
 
     return {
@@ -925,12 +925,16 @@ function createColumnState(columnDef, values) {
   }
 }
 
+function includesIgnoreCase(text, query) {
+  return String(text).toLowerCase().includes(query.toLowerCase());
+}
+
 function searchByAllColumns(row, query) {
   if (!query) {
     return true;
   }
 
-  return row.some(({ searchValue }) => String(searchValue).includes(query));
+  return row.some(({ searchValue }) => includesIgnoreCase(searchValue, query));
 }
 
 function searchByEachColumn(row) {
