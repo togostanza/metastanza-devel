@@ -87,7 +87,10 @@ export default defineComponent({
     // so that an emoji is not cut in the middle
     const chars = computed(() => splitIntoCharacters(text.value));
     const isCharClamped = computed(
-      () => props.charClampOn && chars.value.length > props.charClamp
+      () =>
+        props.charClampOn &&
+        chars.value !== null &&
+        chars.value.length > props.charClamp
     );
     const toggleClamp = () => (isClamp.value = !isClamp.value);
     return { isClamp, text, chars, isCharClamped, toggleClamp };
@@ -96,15 +99,16 @@ export default defineComponent({
 
 // Intl.Segmenter keeps a character made of many code points together
 // (emoji with ZWJ or skin tone, flags, letters with accents).
-// Without it (old browsers), split by code points: most emoji still work.
 const graphemeSegmenter =
   typeof Intl !== "undefined" && Intl.Segmenter
     ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
     : null;
 
+// Returns null when the browser has no Intl.Segmenter (old browsers).
+// Then the text is not cut: splitting by code points (Array.from)
 function splitIntoCharacters(text) {
   if (!graphemeSegmenter) {
-    return Array.from(text);
+    return null;
   }
   return Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment);
 }
