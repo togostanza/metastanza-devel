@@ -145,13 +145,20 @@ svg[data-icon] {
             > th {
               white-space: nowrap;
               position: relative;
-              &.fixed {
-                position: sticky;
-                z-index: 20;
-              }
               &:first-child {
                 background-color: var(
                   --togostanza-table-thead-background_color
+                );
+              }
+              &.fixed {
+                position: sticky;
+                z-index: 20;
+                // Keep the cell opaque even if the header color is empty,
+                // so that scrolled headers do not show through
+                background-color: var(--togostanza-theme-background_color);
+                background-image: linear-gradient(
+                  var(--togostanza-table-thead-background_color),
+                  var(--togostanza-table-thead-background_color)
                 );
               }
               > .filterWrapper {
