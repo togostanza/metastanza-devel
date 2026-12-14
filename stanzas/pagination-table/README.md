@@ -129,6 +129,9 @@ If `display` has HTML, **also set `"escape": false` in `columns`**. Without it, 
 
 If you do not write `search` or `sort`, the `display` value is used.
 
+- In a column with `"type": "number"`, write a number in `search` (for example, `12`, not `"N/A"`). Rows with other values are not shown.
+- In one column, write `sort` in all rows, or in none of them. When you sort, numbers come first, then the other values.
+
 For example, `sort` changes the order like this:
 
 |                                                | Order                              |

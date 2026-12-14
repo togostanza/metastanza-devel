@@ -458,13 +458,18 @@ export default defineComponent({
       const sortColumn = state.sorting.column;
 
       if (sortColumn) {
+        const sortValueOf = (cells) =>
+          cells.find((cell) => cell.column === sortColumn).sortValue;
+        // Sort numbers and other values separately, because comparing
+        // a number with a string gives an unstable order.
+        // Numbers always come first, in both directions.
         filtered = orderBy(
           filtered,
-          (cells) => {
-            const cell = cells.find((cell) => cell.column === sortColumn);
-            return cell.sortValue;
-          },
-          [state.sorting.direction]
+          [
+            (cells) => (typeof sortValueOf(cells) === "number" ? 0 : 1),
+            sortValueOf,
+          ],
+          ["asc", state.sorting.direction]
         );
         return filtered;
       } else {
@@ -886,7 +891,7 @@ function createColumnState(columnDef, values) {
 
     const filters =
       columnDef.type === "category"
-        ? uniq(values.map((val) => searchCandidateOf(val, toCellValues)))
+        ? uniq(values.map((val) => toCellValues(val).searchValue))
             .sort()
             .map((value) => {
               return reactive({
@@ -973,15 +978,19 @@ function createToCellValues(parseValue, normalizeSearch) {
         raw.search === undefined || raw.search === null
           ? value
           : normalizeSearch(raw.search),
-      sortValue: raw.sort === undefined || raw.sort === null ? value : raw.sort,
+      sortValue: raw.sort ?? value,
     };
   };
 }
 
-// Candidates for the number range and category filters.
+// Candidates for the number range filter.
 // Legacy cells keep the raw value, exactly as before.
 function searchCandidateOf(raw, toCellValues) {
   return isCellObject(raw) ? toCellValues(raw).searchValue : raw;
+}
+
+function isPlainRow(row) {
+  return row !== null && typeof row === "object";
 }
 
 // For download: replace new-format cells with search (or display).
@@ -989,11 +998,16 @@ function searchCandidateOf(raw, toCellValues) {
 function toDownloadData(data) {
   if (
     !Array.isArray(data) ||
-    !data.some((row) => Object.values(row).some(isCellObject))
+    !data.some(
+      (row) => isPlainRow(row) && Object.values(row).some(isCellObject)
+    )
   ) {
     return data;
   }
   return data.map((row) => {
+    if (!isPlainRow(row)) {
+      return row;
+    }
     const converted = {};
     for (const [key, val] of Object.entries(row)) {
       converted[key] = isCellObject(val) ? val.search ?? val.display : val;
