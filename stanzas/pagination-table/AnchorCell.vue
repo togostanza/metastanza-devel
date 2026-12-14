@@ -55,8 +55,9 @@ export default defineComponent({
       type: String,
       default: null,
     },
+    // A number column without sprintf gives a number
     value: {
-      type: String,
+      type: [String, Number],
       default: null,
     },
     target: {

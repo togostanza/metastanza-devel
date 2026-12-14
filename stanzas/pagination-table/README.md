@@ -121,16 +121,16 @@ If `display` has HTML, **also set `"escape": false` in `columns`**. Without it, 
 ]
 ```
 
-| Key       | Used to...                  | When to write it                                                                                              | Example           |
-| --------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `display` | show the text in the table  | Always                                                                                                        | **High** (in red) |
-| `search`  | search, filter and download | When `display` has HTML                                                                                       | `High`            |
-| `sort`    | sort the column             | When `display` has HTML, when the column uses `sprintf`, or when alphabetical order is not the order you want | `1`               |
+| Key       | Used to...                  | When to write it                                                              | Example           |
+| --------- | --------------------------- | ----------------------------------------------------------------------------- | ----------------- |
+| `display` | show the text in the table  | Always                                                                        | **High** (in red) |
+| `search`  | search, filter and download | When `display` has HTML                                                       | `High`            |
+| `sort`    | sort the column             | When `display` has HTML, or when alphabetical order is not the order you want | `1`               |
 
 If you do not write `search` or `sort`, the `display` value is used.
 
-- In a column with `"type": "number"`, write a number in `search` (for example, `12`, not `"N/A"`). Rows with other values are not shown.
-- In one column, write `sort` in all rows, or in none of them. When you sort, numbers come first, then the other values.
+- In a column with `"type": "number"`, write a number in `search` (for example, `12`, not `"N/A"`). When users choose a range, rows with other values are not shown.
+- In one column, write `sort` in all rows, or in none of them. When you sort, numbers come first, then the other values, then empty values.
 
 For example, `sort` changes the order like this:
 
@@ -188,15 +188,18 @@ Sort by "Amount in the body": the order is High → Middle → Low, not alphabet
 | --------------------------------------------- | ---------------------------------------------------------- |
 | Keep the left columns in view while scrolling | Set the number of columns in the `fixed-columns` parameter |
 | Show more lines of text in a cell             | Change `--togostanza-line_clamp` in the "Styles" tab       |
-| Sort numbers correctly                        | In JSON, write numbers without quotes (`12`, not `"12"`)   |
-| Sort numbers in a column that uses `sprintf`  | Write the original number in `sort` (example below)        |
+| Sort numbers correctly                        | Set `"type": "number"` in `columns` (see below)            |
 
-### Sort numbers in a column that uses `sprintf`
+### Sort numbers correctly
 
-`sprintf` changes numbers to text, so they are sorted as text. To sort them as numbers, write `sort`:
+Without `"type": "number"`, numbers in quotes (`"12"`) and numbers changed by `sprintf` are sorted as text: `"10"` comes before `"9"`.
+
+With `"type": "number"`, they are sorted as numbers. This also works with CSV and TSV, where all values are text. Values that are not numbers (for example, `"N/A"`) come after the numbers, and empty values come last.
+
+Write numbers without commas or units: `1234`, not `"1,234"` or `"12%"`. Values with them are not numbers, so they come after the numbers, and they are not shown when users choose a range.
+
+So when you use `sprintf`, also set `"type": "number"`:
 
 ```json
-{ "score": { "display": 12, "sort": 12 } }
+{ "id": "score", "label": "Score", "type": "number", "sprintf": "%.2e" }
 ```
-
-With `"sprintf": "%.2e"`, the table shows `1.20e+1` but sorts by `12`.
