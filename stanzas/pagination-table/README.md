@@ -64,7 +64,7 @@ The columns are shown in the order you write them. `page` is not a column here, 
 | `escape`     | Set `false` when the data has HTML, such as colors or bold text. Use it only with data you trust | `true` (default), `false`                                      | `"escape": false`      |
 | `align`      | Sets the text position                                                                           | Not set (left, default), `center`, `right`                     | `"align": "right"`     |
 | `sprintf`    | Changes the format of numbers. In this example, `0.00123` becomes `1.23e-3`                      | A [sprintf format](https://www.npmjs.com/package/sprintf-js)   | `"sprintf": "%.2e"`    |
-| `char-clamp` | Cuts long text. It does not work with `"escape": false`                                          | The maximum number of characters                               | `"char-clamp": 20`     |
+| `char-clamp` | Cuts long text. With `"escape": false`, the cut text is shown without HTML                       | The maximum number of characters                               | `"char-clamp": 20`     |
 | `rowspan`    | Merges cells when the rows below have the same value                                             | `true`, `false` (default)                                      | `"rowspan": true`      |
 | `class`      | Adds a class name to the cells, for your own CSS                                                 | Any class name                                                 | `"class": "my-column"` |
 

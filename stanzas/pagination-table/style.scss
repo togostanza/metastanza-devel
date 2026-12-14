@@ -394,10 +394,23 @@ svg[data-icon] {
                   font-weight: inherit;
                 }
                 .label {
-                  cursor: pointer;
                   overflow: hidden;
                   display: -webkit-box;
                   -webkit-box-orient: vertical;
+                  // Only this label toggles the text when clicked
+                  // (char-clamp uses the toggle button of the row)
+                  &.lineClampOn {
+                    cursor: pointer;
+                  }
+                }
+                // In a link, make the text only as wide as the text.
+                // As a box, it fills the cell, and the empty part of
+                // the cell becomes the link too.
+                // Note: -webkit-line-clamp needs display: -webkit-box, so
+                // this stops line clamp in links. Now app.vue does not give
+                // lineClamp to AnchorCell; if it does, change this rule.
+                > a .label {
+                  display: inline;
                 }
                 input {
                   display: none;
@@ -412,8 +425,19 @@ svg[data-icon] {
                 border-bottom: none;
               }
             }
+            // A merged (rowspan) cell that reaches the last row is in an
+            // earlier <tr>, so the rule above does not reach it.
+            // Without this, its line doubles the bottom line of <table>.
+            > td.rowspan-last {
+              border-bottom: none;
+            }
             &.selected > td,
-            &.selectable:hover > td {
+            &.selectable:hover > td,
+            // A merged (rowspan) cell is in the first row only, so color it
+            // when any row it spans is selected or hovered
+            // (see isRowspanSelected and isRowspanHovered in app.vue)
+            > td.rowspan-selected,
+            &.selectable > td.rowspan-hovered {
               background-color: var(
                 --togostanza-theme-selected_background_color
               );
@@ -427,10 +451,11 @@ svg[data-icon] {
                 );
               }
             }
+            // No pointer cursor on the whole cell: only the things that do
+            // something when clicked (links, the toggle button) show it
             &.selectable:hover {
               > td,
               > td.fixed {
-                cursor: pointer;
                 transition: var(--togostanza-fadeout-transition);
               }
             }
