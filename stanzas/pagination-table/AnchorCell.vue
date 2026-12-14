@@ -8,7 +8,6 @@
       :char-clamp-on="charClampOn"
       :unescape="unescape"
       :value="value"
-      @toggle-char-clamp-on="$emit('toggleCharClampOn')"
     />
     <LineClampCell
       v-else
@@ -27,7 +26,6 @@
       :char-clamp="charClamp"
       :char-clamp-on="charClampOn"
       :value="value"
-      @toggle-char-clamp-on="$emit('toggleCharClampOn')"
     />
     <LineClampCell v-else-if="lineClamp" :line-clamp="lineClamp" :value="value" />
     <template v-else>
@@ -81,6 +79,5 @@ export default defineComponent({
       default: true,
     },
   },
-  emits: ["toggleCharClampOn"],
 });
 </script>

@@ -29,24 +29,24 @@
       class="charClampOn"
       @change="$emit('toggleCharClampOn')"
     /> -->
-    <label
-      v-if="unescape"
+    <!-- Clicking the text does not toggle it: in a link it opens the link.
+         The toggle button of the row (.clamp-toggle-button in app.vue)
+         shows all the text, in all columns. -->
+    <!-- HTML cannot be cut in the middle of a tag, so a clamped HTML cell
+         shows the cut text without the HTML. Opened, it shows the HTML. -->
+    <span
+      v-if="unescape && !isCharClamped"
       class="label charClampOn"
-      @click="toggleCharClamp"
       v-html="value"
-    ></label>
-    <label v-else class="label charClampOn" @click="toggleCharClamp">
-      {{
-        charClampOn && value.length > charClamp
-          ? `${value.slice(0, charClamp)}…`
-          : value
-      }}
-    </label>
+    ></span>
+    <span v-else class="label charClampOn">{{
+      isCharClamped ? `${chars.slice(0, charClamp).join("")}…` : text
+    }}</span>
   </template>
 </template>
 
 <script>
-import { defineComponent, ref } from "vue";
+import { defineComponent, ref, computed } from "vue";
 
 export default defineComponent({
   props: {
@@ -76,15 +76,39 @@ export default defineComponent({
       default: null,
     },
   },
-  emits: ["toggleCharClampOn"],
-  setup() {
+  setup(props) {
     const isClamp = ref(true);
+    // The text to count and cut (in an HTML cell, the text without the tags)
+    const text = computed(() => {
+      const raw = String(props.value ?? "");
+      return props.unescape ? htmlToText(raw) : raw;
+    });
+    // Count and cut by characters, not by UTF-16 units,
+    // so that an emoji is not cut in the middle
+    const chars = computed(() => Array.from(text.value));
+    const isCharClamped = computed(
+      () => props.charClampOn && chars.value.length > props.charClamp
+    );
     const toggleClamp = () => (isClamp.value = !isClamp.value);
-    const toggleCharClamp = function () {
-      this.$emit("toggleCharClampOn");
-      this.toggleClamp();
-    };
-    return { isClamp, toggleClamp, toggleCharClamp };
+    return { isClamp, text, chars, isCharClamped, toggleClamp };
   },
 });
+
+// Tags that start a new line on the page
+const LINE_BREAK_TAGS = "br, p, div, li, tr, td, th, h1, h2, h3, h4, h5, h6";
+
+// DOMParser does not run scripts or load images, so this is safe
+function htmlToText(html) {
+  const { body } = new DOMParser().parseFromString(html, "text/html");
+  // Their text is not shown on the page
+  body
+    .querySelectorAll("script, style, template")
+    .forEach((element) => element.remove());
+  // Keep words apart: "A<br>B" is "A B", not "AB"
+  body
+    .querySelectorAll(LINE_BREAK_TAGS)
+    .forEach((element) => element.after(" "));
+  // The page shows a row of spaces and line breaks as one space
+  return body.textContent.replace(/\s+/g, " ").trim();
+}
 </script>
