@@ -9,10 +9,7 @@
       "sort": 1
     },
     "number": 8,
-    "mass": {
-      "display": 15.999,
-      "sort": 15.999
-    },
+    "mass": 15.999,
     "electrons": {
       "display": "[He] 2s<sup>2</sup> 2p<sup>4</sup>",
       "search": "[He] 2s2 2p4"
@@ -29,10 +26,7 @@
       "sort": 1
     },
     "number": 6,
-    "mass": {
-      "display": 12.011,
-      "sort": 12.011
-    },
+    "mass": 12.011,
     "electrons": {
       "display": "[He] 2s<sup>2</sup> 2p<sup>2</sup>",
       "search": "[He] 2s2 2p2"
@@ -49,10 +43,7 @@
       "sort": 1
     },
     "number": 1,
-    "mass": {
-      "display": 1.008,
-      "sort": 1.008
-    },
+    "mass": 1.008,
     "electrons": {
       "display": "1s<sup>1</sup>",
       "search": "1s1"
@@ -69,10 +60,7 @@
       "sort": 1
     },
     "number": 7,
-    "mass": {
-      "display": 14.007,
-      "sort": 14.007
-    },
+    "mass": 14.007,
     "electrons": {
       "display": "[He] 2s<sup>2</sup> 2p<sup>3</sup>",
       "search": "[He] 2s2 2p3"
@@ -89,10 +77,7 @@
       "sort": 2
     },
     "number": 20,
-    "mass": {
-      "display": 40.078,
-      "sort": 40.078
-    },
+    "mass": 40.078,
     "electrons": {
       "display": "[Ar] 4s<sup>2</sup>",
       "search": "[Ar] 4s2"
@@ -109,10 +94,7 @@
       "sort": 2
     },
     "number": 15,
-    "mass": {
-      "display": 30.974,
-      "sort": 30.974
-    },
+    "mass": 30.974,
     "electrons": {
       "display": "[Ne] 3s<sup>2</sup> 3p<sup>3</sup>",
       "search": "[Ne] 3s2 3p3"
@@ -129,10 +111,7 @@
       "sort": 2
     },
     "number": 19,
-    "mass": {
-      "display": 39.098,
-      "sort": 39.098
-    },
+    "mass": 39.098,
     "electrons": {
       "display": "[Ar] 4s<sup>1</sup>",
       "search": "[Ar] 4s1"
@@ -149,10 +128,7 @@
       "sort": 2
     },
     "number": 16,
-    "mass": {
-      "display": 32.06,
-      "sort": 32.06
-    },
+    "mass": 32.06,
     "electrons": {
       "display": "[Ne] 3s<sup>2</sup> 3p<sup>4</sup>",
       "search": "[Ne] 3s2 3p4"
@@ -169,10 +145,7 @@
       "sort": 2
     },
     "number": 11,
-    "mass": {
-      "display": 22.99,
-      "sort": 22.99
-    },
+    "mass": 22.99,
     "electrons": {
       "display": "[Ne] 3s<sup>1</sup>",
       "search": "[Ne] 3s1"
@@ -189,10 +162,7 @@
       "sort": 2
     },
     "number": 17,
-    "mass": {
-      "display": 35.45,
-      "sort": 35.45
-    },
+    "mass": 35.45,
     "electrons": {
       "display": "[Ne] 3s<sup>2</sup> 3p<sup>5</sup>",
       "search": "[Ne] 3s2 3p5"
@@ -209,10 +179,7 @@
       "sort": 2
     },
     "number": 12,
-    "mass": {
-      "display": 24.305,
-      "sort": 24.305
-    },
+    "mass": 24.305,
     "electrons": {
       "display": "[Ne] 3s<sup>2</sup>",
       "search": "[Ne] 3s2"
@@ -229,10 +196,7 @@
       "sort": 3
     },
     "number": 26,
-    "mass": {
-      "display": 55.845,
-      "sort": 55.845
-    },
+    "mass": 55.845,
     "electrons": {
       "display": "[Ar] 3d<sup>6</sup> 4s<sup>2</sup>",
       "search": "[Ar] 3d6 4s2"
@@ -249,10 +213,7 @@
       "sort": 3
     },
     "number": 30,
-    "mass": {
-      "display": 65.38,
-      "sort": 65.38
-    },
+    "mass": 65.38,
     "electrons": {
       "display": "[Ar] 3d<sup>10</sup> 4s<sup>2</sup>",
       "search": "[Ar] 3d10 4s2"
@@ -269,10 +230,7 @@
       "sort": 3
     },
     "number": 29,
-    "mass": {
-      "display": 63.546,
-      "sort": 63.546
-    },
+    "mass": 63.546,
     "electrons": {
       "display": "[Ar] 3d<sup>10</sup> 4s<sup>1</sup>",
       "search": "[Ar] 3d10 4s1"
@@ -289,10 +247,7 @@
       "sort": 3
     },
     "number": 53,
-    "mass": {
-      "display": 126.904,
-      "sort": 126.904
-    },
+    "mass": 126.904,
     "electrons": {
       "display": "[Kr] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>5</sup>",
       "search": "[Kr] 4d10 5s2 5p5"
@@ -309,10 +264,7 @@
       "sort": 3
     },
     "number": 25,
-    "mass": {
-      "display": 54.938,
-      "sort": 54.938
-    },
+    "mass": 54.938,
     "electrons": {
       "display": "[Ar] 3d<sup>5</sup> 4s<sup>2</sup>",
       "search": "[Ar] 3d5 4s2"
@@ -329,10 +281,7 @@
       "sort": 3
     },
     "number": 34,
-    "mass": {
-      "display": 78.971,
-      "sort": 78.971
-    },
+    "mass": 78.971,
     "electrons": {
       "display": "[Ar] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>4</sup>",
       "search": "[Ar] 3d10 4s2 4p4"
@@ -349,10 +298,7 @@
       "sort": 3
     },
     "number": 27,
-    "mass": {
-      "display": 58.933,
-      "sort": 58.933
-    },
+    "mass": 58.933,
     "electrons": {
       "display": "[Ar] 3d<sup>7</sup> 4s<sup>2</sup>",
       "search": "[Ar] 3d7 4s2"
@@ -369,10 +315,7 @@
       "sort": 3
     },
     "number": 42,
-    "mass": {
-      "display": 95.95,
-      "sort": 95.95
-    },
+    "mass": 95.95,
     "electrons": {
       "display": "[Kr] 4d<sup>5</sup> 5s<sup>1</sup>",
       "search": "[Kr] 4d5 5s1"

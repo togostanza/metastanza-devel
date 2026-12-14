@@ -481,15 +481,20 @@ export default defineComponent({
       if (sortColumn) {
         const sortValueOf = (cells) =>
           cells.find((cell) => cell.column === sortColumn).sortValue;
-        // Sort numbers and other values separately, because comparing
-        // a number with a string gives an unstable order.
-        // Numbers always come first, in both directions.
+        // Sort numbers, other values and empty values separately, because
+        // comparing a number with a string gives an unstable order.
+        // In both directions, numbers come first and empty values last
+        // (orderBy puts undefined first in "desc", so sort them apart).
+        const sortGroupOf = (cells) => {
+          const value = sortValueOf(cells);
+          if (typeof value === "number") {
+            return 0;
+          }
+          return value === undefined || value === null || value === "" ? 2 : 1;
+        };
         filtered = orderBy(
           filtered,
-          [
-            (cells) => (typeof sortValueOf(cells) === "number" ? 0 : 1),
-            sortValueOf,
-          ],
+          [sortGroupOf, sortValueOf],
           ["asc", state.sorting.direction]
         );
         return filtered;
@@ -716,14 +721,14 @@ export default defineComponent({
 
         state.allRows = data.map((row, rowIndex) => {
           return state.columns.map((column) => {
-            const { value, searchValue, sortValue } = column.toCellValues(
-              row[column.id]
-            );
+            const { value, searchValue, sortValue, rangeValue } =
+              column.toCellValues(row[column.id]);
             return {
               column,
               value, // for display
               searchValue,
               sortValue,
+              rangeValue, // number columns only
               href: column.href ? displaySourceOf(row[column.href]) : null,
               charClampOn: true,
               lineClampOn: true,
@@ -851,17 +856,43 @@ function createColumnState(columnDef, values) {
 
   if (columnDef.type === "number") {
     const parseValue = (val) => {
-      if (columnDef["sprintf"]) {
+      // Show missing values as empty, not as "undefined" or "null"
+      if (val === undefined || val === null) {
+        return "";
+      }
+      // sprintf only numbers: Number("") is 0, so "" would become "0.000"
+      if (columnDef["sprintf"] && !Number.isNaN(toNumber(val))) {
         return formattedValue(columnDef["sprintf"], val);
       } else {
         return val;
       }
     };
-    const toCellValues = createToCellValues(parseValue, Number);
+    const toCellValues = (raw) => {
+      const { display, search, sort } = isCellObject(raw)
+        ? raw
+        : { display: raw };
+      const value = parseValue(display);
+      return {
+        value, // sprintf is used for display only
+        // Used only by the search in all columns (the range filter uses
+        // rangeValue). Keep non-numbers as text: with NaN,
+        // searching "nan" would find "N/A".
+        searchValue:
+          search === undefined || search === null
+            ? value
+            : toNumberIfPossible(search),
+        // The range filter and sort use numbers, also when the data has them
+        // as text (for example "12" in CSV/TSV).
+        // They use the value before sprintf, not the sprintf result: "%.2f"
+        // makes 0.00123 "0.00", and then the row is out of the range made
+        // from 0.00123.
+        rangeValue: toNumber(search ?? display),
+        sortValue: toNumberIfPossible(sort ?? display),
+      };
+    };
 
     const nums = values
-      .map((val) => searchCandidateOf(val, toCellValues))
-      .map(Number)
+      .map((val) => toCellValues(val).rangeValue)
       .filter((value) => !Number.isNaN(value));
     const minValue = Math.min(...nums);
     const maxValue = Math.max(...nums) < 1 ? 1 : Math.max(...nums);
@@ -897,11 +928,15 @@ function createColumnState(columnDef, values) {
       parseValue,
       toCellValues,
 
-      isMatch(val) {
+      isMatch({ rangeValue }) {
+        // Without a range, show all rows, also rows with no number
+        if (!isSearchConditionGiven.value) {
+          return true;
+        }
         if (Number.isNaN(rangeMin.value) || Number.isNaN(rangeMax.value)) {
           return true;
         }
-        return val >= rangeMin.value && val <= rangeMax.value;
+        return rangeValue >= rangeMin.value && rangeValue <= rangeMax.value;
       },
     };
   } else {
@@ -953,7 +988,7 @@ function createColumnState(columnDef, values) {
       isFilterModalShowing: false,
       isSearchModalShowing: false,
 
-      isMatch(val) {
+      isMatch({ searchValue: val }) {
         return columnDef.type === "category"
           ? search(val) && filter(val)
           : search(val);
@@ -976,7 +1011,7 @@ function searchByAllColumns(row, query) {
 
 function searchByEachColumn(row) {
   return row.every((cell) => {
-    return cell.column.isMatch(cell.searchValue);
+    return cell.column.isMatch(cell);
   });
 }
 
@@ -1015,10 +1050,34 @@ function createToCellValues(parseValue, normalizeSearch) {
   };
 }
 
-// Candidates for the number range filter.
-// Legacy cells keep the raw value, exactly as before.
-function searchCandidateOf(raw, toCellValues) {
-  return isCellObject(raw) ? toCellValues(raw).searchValue : raw;
+// Decimal numbers only, such as "12", "-0.5", ".5" and "1.2e-3".
+// Number() also reads "0x10" (16) and "Infinity", but sprintf
+// reads them as 0 and "Infinity", so the shown value and the order
+// would not match.
+const DECIMAL_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+
+// 12 and "12" become 12. Empty and non-numeric values become NaN
+// (Number("") and Number(null) would be 0).
+// Infinity also becomes NaN: it would make the range slider endless.
+// It can come as a number (NaN, or 1e999 in JSON) or as text ("1e999").
+function toNumber(val) {
+  let num = NaN;
+  if (typeof val === "number") {
+    num = val;
+  } else if (typeof val === "string" && DECIMAL_NUMBER.test(val.trim())) {
+    num = Number(val.trim());
+  }
+  return Number.isFinite(num) ? num : NaN;
+}
+
+// Gives a number, or else text, so that sortGroupOf puts it in the right group.
+// Infinity and NaN are numbers in JavaScript, so give them as text.
+function toNumberIfPossible(val) {
+  const num = toNumber(val);
+  if (!Number.isNaN(num)) {
+    return num;
+  }
+  return typeof val === "number" ? String(val) : val;
 }
 
 function isPlainRow(row) {

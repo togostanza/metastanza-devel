@@ -70,8 +70,9 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    // A number column without sprintf gives a number
     value: {
-      type: String,
+      type: [String, Number],
       default: null,
     },
   },
