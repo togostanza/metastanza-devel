@@ -83,9 +83,9 @@ export default defineComponent({
       const raw = String(props.value ?? "");
       return props.unescape ? htmlToText(raw) : raw;
     });
-    // Count and cut by characters, not by UTF-16 units,
+    // Count and cut by the characters people see, not by UTF-16 units,
     // so that an emoji is not cut in the middle
-    const chars = computed(() => Array.from(text.value));
+    const chars = computed(() => splitIntoCharacters(text.value));
     const isCharClamped = computed(
       () => props.charClampOn && chars.value.length > props.charClamp
     );
@@ -93,6 +93,21 @@ export default defineComponent({
     return { isClamp, text, chars, isCharClamped, toggleClamp };
   },
 });
+
+// Intl.Segmenter keeps a character made of many code points together
+// (emoji with ZWJ or skin tone, flags, letters with accents).
+// Without it (old browsers), split by code points: most emoji still work.
+const graphemeSegmenter =
+  typeof Intl !== "undefined" && Intl.Segmenter
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+function splitIntoCharacters(text) {
+  if (!graphemeSegmenter) {
+    return Array.from(text);
+  }
+  return Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment);
+}
 
 // Tags that start a new line on the page
 const LINE_BREAK_TAGS = "br, p, div, li, tr, td, th, h1, h2, h3, h4, h5, h6";
