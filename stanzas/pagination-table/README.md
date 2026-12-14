@@ -187,6 +187,7 @@ Sort by "Amount in the body": the order is High → Middle → Low, not alphabet
 | I want to...                                  | How                                                        |
 | --------------------------------------------- | ---------------------------------------------------------- |
 | Keep the left columns in view while scrolling | Set the number of columns in the `fixed-columns` parameter |
+| Keep the header row in view while scrolling   | Set `--togostanza-canvas-height` in the "Styles" tab       |
 | Show more lines of text in a cell             | Change `--togostanza-line_clamp` in the "Styles" tab       |
 | Sort numbers correctly                        | Set `"type": "number"` in `columns` (see below)            |
 

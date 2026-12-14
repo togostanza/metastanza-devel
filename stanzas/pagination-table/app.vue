@@ -398,9 +398,9 @@ export default defineComponent({
           .getPropertyValue("--togostanza-canvas-height")
           .trim();
         canvasHeight.value = heightFromCss ? heightFromCss + "px" : "";
-        const flexDirection = style.getPropertyValue(
-          "--togostanza-pagination-placement_vertical"
-        );
+        const flexDirection = style
+          .getPropertyValue("--togostanza-pagination-placement_vertical")
+          .trim();
         rootElement.value.style.flexDirection = {
           top: "column-reverse",
           bottom: "column",

@@ -77,7 +77,14 @@ svg[data-icon] {
   display: flex;
   padding: var(--togostanza-canvas-padding, 0);
   > .tableOptionWrapper {
+    // Fit the table in the stanza height, so that .tableWrapper scrolls
+    // (not <main>) and the sticky header stays in view
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     > .tableOption {
+      flex: none;
       width: 100%;
       display: flex;
       justify-content: space-between;
@@ -136,30 +143,36 @@ svg[data-icon] {
       }
     }
     > .tableWrapper {
+      flex: 1 1 auto;
+      min-height: 0;
       overflow: auto;
       background-color: var(--togostanza-theme-background_color);
       > table {
+        // Let each cell own its borders, so that the borders move with
+        // fixed (sticky) cells and scrolled cells do not show through them
+        border-collapse: separate;
+        border-spacing: 0;
         > thead {
           margin-bottom: 0;
           > tr {
             > th {
               white-space: nowrap;
-              position: relative;
-              &:first-child {
-                background-color: var(
-                  --togostanza-table-thead-background_color
-                );
-              }
+              // Keep the header row in view while scrolling down.
+              // Higher than fixed body cells (z-index: 10), so that popups
+              // in the header are shown above them
+              position: sticky;
+              top: 0;
+              z-index: 15;
+              // Keep the cell opaque even if the header color is empty,
+              // so that scrolled cells do not show through
+              background-color: var(--togostanza-theme-background_color);
+              background-image: linear-gradient(
+                var(--togostanza-table-thead-background_color),
+                var(--togostanza-table-thead-background_color)
+              );
               &.fixed {
-                position: sticky;
+                // Stay above the other headers when scrolling sideways
                 z-index: 20;
-                // Keep the cell opaque even if the header color is empty,
-                // so that scrolled headers do not show through
-                background-color: var(--togostanza-theme-background_color);
-                background-image: linear-gradient(
-                  var(--togostanza-table-thead-background_color),
-                  var(--togostanza-table-thead-background_color)
-                );
               }
               > .filterWrapper {
                 display: inline-block;
@@ -189,7 +202,7 @@ svg[data-icon] {
                   }
                   > ul.filters {
                     padding: 9px 8px;
-                    margin: 9px 8px 6px;
+                    margin: 0 8px 6px;
                     border: 1px solid rgba(0, 0, 0, 0.2);
                     border-radius: 3px;
                     max-height: 300px;
@@ -210,8 +223,9 @@ svg[data-icon] {
                   > .toggleAllButton {
                     display: flex;
                     justify-content: center;
-                    padding: 0 8px;
-                    margin-bottom: 9px;
+                    // Use padding, not margin: a margin goes outside the
+                    // window (margin collapsing) and leaves no space inside.
+                    padding: 0 8px 5px;
                     > button.selectAll,
                     > button.clear {
                       @include button;
@@ -398,12 +412,18 @@ svg[data-icon] {
                 border-bottom: none;
               }
             }
-            &.selected,
-            &.selectable:hover {
-              > td,
-              > td.fixed {
-                background-color: var(
-                  --togostanza-theme-selected_background_color
+            &.selected > td,
+            &.selectable:hover > td {
+              background-color: var(
+                --togostanza-theme-selected_background_color
+              );
+              // The selected color can be semi-transparent, so put it on
+              // an opaque base, so that scrolled cells do not show through
+              &.fixed {
+                background-color: var(--togostanza-theme-background_color);
+                background-image: linear-gradient(
+                  var(--togostanza-theme-selected_background_color),
+                  var(--togostanza-theme-selected_background_color)
                 );
               }
             }
@@ -668,3 +688,59 @@ svg[data-icon] {
 /* Remove old ▲ marker when custom button is present */
 .clamp-td .line-clamp-expanded:after { content: none; }
 
+// The table uses `border-collapse: separate` (see .tableWrapper),
+// so borders on <thead> are not drawn, and the top border of <table>
+// scrolls away under the sticky header.
+// Draw the lines above and under the header on each <th> instead.
+// These are placed last because they are more specific than the other selectors.
+main[data-border-horizontal="true"]
+  .wrapper
+  > .tableOptionWrapper
+  > .tableWrapper
+  > table {
+  border-top-width: 0;
+  > thead > tr > th {
+    border-top: solid calc(var(--togostanza-border-width) * 1px)
+      var(--togostanza-theme-border_color);
+    border-bottom: solid calc(var(--togostanza-border-width) * 1px)
+      var(--togostanza-theme-border_color);
+  }
+  // <td> has lines above and under it (scss/_table.scss). They do not
+  // overlap, so the line between rows would be two lines (1px, not 0.5px),
+  // and the line under the header would be 1.5px.
+  // Draw only the line under each <td>.
+  // (The hover rule above sets other properties, so the order is safe)
+  /* stylelint-disable-next-line no-descending-specificity */
+  > tbody > tr > td {
+    border-top-width: 0;
+  }
+}
+
+// With `border-collapse: separate`, borders of next cells do not overlap.
+// <td> has lines on its left and right (scss/_table.scss), so the line
+// between columns would be two lines. Draw only the left line of <td>.
+// <th> draws its left line too (not the right one), so that the lines in
+// the header and the body are in the same place.
+// The first column has no left line: the left border of <table> is there.
+// (A hidden merged cell is display: none, so the line next to it stays.)
+main[data-border-vertical="true"]
+  .wrapper
+  > .tableOptionWrapper
+  > .tableWrapper
+  > table {
+  > thead > tr > th {
+    border-right-width: 0;
+    border-left: solid calc(var(--togostanza-border-width) * 0.5px)
+      var(--togostanza-theme-border_color);
+  }
+  // The last column has no right line: the right border of <table> is there.
+  // (The hover rule above sets other properties, so the order is safe)
+  /* stylelint-disable-next-line no-descending-specificity */
+  > tbody > tr > td {
+    border-right-width: 0;
+  }
+  > thead > tr > th:first-child,
+  > tbody > tr > td:first-child {
+    border-left-width: 0;
+  }
+}
