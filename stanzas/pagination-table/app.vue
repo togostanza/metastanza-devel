@@ -1058,20 +1058,26 @@ const DECIMAL_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
 
 // 12 and "12" become 12. Empty and non-numeric values become NaN
 // (Number("") and Number(null) would be 0).
+// Infinity also becomes NaN: it would make the range slider endless.
+// It can come as a number (NaN, or 1e999 in JSON) or as text ("1e999").
 function toNumber(val) {
+  let num = NaN;
   if (typeof val === "number") {
-    return val;
+    num = val;
+  } else if (typeof val === "string" && DECIMAL_NUMBER.test(val.trim())) {
+    num = Number(val.trim());
   }
-  if (typeof val !== "string") {
-    return NaN;
-  }
-  const trimmed = val.trim();
-  return DECIMAL_NUMBER.test(trimmed) ? Number(trimmed) : NaN;
+  return Number.isFinite(num) ? num : NaN;
 }
 
+// Gives a number, or else text, so that sortGroupOf puts it in the right group.
+// Infinity and NaN are numbers in JavaScript, so give them as text.
 function toNumberIfPossible(val) {
   const num = toNumber(val);
-  return Number.isNaN(num) ? val : num;
+  if (!Number.isNaN(num)) {
+    return num;
+  }
+  return typeof val === "number" ? String(val) : val;
 }
 
 function isPlainRow(row) {
