@@ -135,9 +135,10 @@ export default defineComponent({
         canvas.value.height = 50;
 
         const style = window.getComputedStyle(paginationWrapper.value);
-        const value = style.getPropertyValue(
-          "--togostanza-pagination-placement_vertical"
-        );
+        // Trim it, as in app.vue: the value can have spaces around it
+        const value = style
+          .getPropertyValue("--togostanza-pagination-placement_vertical")
+          .trim();
         const tablePaginationOrder = {
           top: "column",
           bottom: "column-reverse",

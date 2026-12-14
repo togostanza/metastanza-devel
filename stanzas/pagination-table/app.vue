@@ -202,13 +202,15 @@
           </thead>
           <tbody>
             <tr
-              v-for="(row, row_index) in rowsInCurrentPage"
-              :key="row.id"
+              v-for="(row, pageRowIndex) in rowsInCurrentPage"
+              :key="row[0].rowIndex"
               :class="{
                 selected: isSelectedRow(row),
                 selectable: eventOutgoingChangeSelectedNodes,
               }"
               :[METASTANZA_DATA_ATTR]="getRowDataId(row)"
+              @mouseenter="setHoveredRow(pageRowIndex)"
+              @mouseleave="setHoveredRow(null)"
             >
               <template v-for="(cell, i) in row">
                 <td
@@ -219,6 +221,11 @@
                     { hide: cell.hide },
                     cell.column.align,
                     { fixed: cell.column.fixed },
+                    {
+                      'rowspan-hovered': isRowspanHovered(cell, pageRowIndex),
+                      'rowspan-selected': isRowspanSelected(cell, pageRowIndex),
+                      'rowspan-last': isRowspanLast(cell, pageRowIndex),
+                    },
                     cell.column.class,
                   ]"
                   :style="
@@ -237,7 +244,7 @@
                       "
                       :unescape="cell.column.unescape"
                       :char-clamp="cell.column.charClamp"
-                      :char-clamp-on="cell.column.charClampOn"
+                      :char-clamp-on="cell.charClampOn"
                     />
                   </span>
                   <span v-else-if="cell.column.charClamp">
@@ -246,9 +253,6 @@
                       :char-clamp-on="cell.charClampOn"
                       :unescape="cell.column.unescape"
                       :value="cell.value"
-                      @toggle-char-clamp-on="
-                        cell.charClampOn = !cell.charClampOn
-                      "
                     />
                   </span>
                   <!-- Line clamp cell (unescaped) -->
@@ -276,7 +280,7 @@
                     type="button"
                     :data-expanded="!cell.lineClampOn"
                     :aria-label="cell.lineClampOn ? 'Expand content' : 'Collapse content'"
-                    @click.stop="toggleRowLineClamp(cell.rowIndex)"
+                    @click.stop="toggleRowLineClamp(cell)"
                   ></button>
                 </td>
               </template>
@@ -398,9 +402,9 @@ export default defineComponent({
           .getPropertyValue("--togostanza-canvas-height")
           .trim();
         canvasHeight.value = heightFromCss ? heightFromCss + "px" : "";
-        const flexDirection = style.getPropertyValue(
-          "--togostanza-pagination-placement_vertical"
-        );
+        const flexDirection = style
+          .getPropertyValue("--togostanza-pagination-placement_vertical")
+          .trim();
         rootElement.value.style.flexDirection = {
           top: "column-reverse",
           bottom: "column",
@@ -445,6 +449,9 @@ export default defineComponent({
       axisSelectorActiveColumn: null,
 
       selectedRows: [],
+
+      // Index (in the current page) of the row under the mouse
+      hoveredPageRowIndex: null,
 
       isFetching: false,
       hasError: false,
@@ -641,14 +648,38 @@ export default defineComponent({
       column.rangeMax = column.inputtingRangeMax;
     }
 
-    function toggleRowLineClamp(rowIndex) {
+    function toggleRowLineClamp(clickedCell) {
+      const { rowIndex } = clickedCell;
       const row = state.allRows[rowIndex];
-      if (row) {
-        const newState = !row[0].lineClampOn;
-        row.forEach((cell) => {
-          cell.lineClampOn = newState;
-        });
+      if (!row) {
+        return;
       }
+      // Use the state of the clicked cell, not of row[0]:
+      // row[0] can be a merged (rowspan) cell opened from another row,
+      // and then the button would do the opposite of what it shows.
+      const newState = !clickedCell.lineClampOn;
+      const setClamp = (cell) => {
+        cell.lineClampOn = newState;
+        // Also show all the text of char-clamp cells. This button is
+        // the only way: clicking the text does not toggle it
+        // (in a link cell, it opens the link).
+        cell.charClampOn = newState;
+      };
+      row.forEach(setClamp);
+
+      // A merged (rowspan) cell is in the first row it spans only.
+      // Toggle it too when the row is one of the other rows it spans.
+      const pageRows = rowsInCurrentPage.value;
+      const pageRowIndex = pageRows.findIndex(
+        (pageRow) => pageRow[0].rowIndex === rowIndex
+      );
+      pageRows.slice(0, Math.max(pageRowIndex, 0)).forEach((pageRow, i) => {
+        pageRow
+          .filter(
+            (cell) => cell.rowspanCount && i + cell.rowspanCount > pageRowIndex
+          )
+          .forEach(setClamp);
+      });
     }
 
     function showModal(column) {
@@ -790,6 +821,58 @@ export default defineComponent({
       return state.selectedRows.includes(rowID);
     };
 
+    // A merged (rowspan) cell is in the <tr> of its first row only,
+    // so `tr:hover` and `tr.selected` do not reach it from the other rows.
+    // These tell the state of the rows the cell spans.
+    // pageRowIndex is the index in the current page
+    // (cell.rowIndex is the index in all the data).
+    const isRowspanHovered = (cell, pageRowIndex) => {
+      const hovered = state.hoveredPageRowIndex;
+      return (
+        !!cell.rowspanCount &&
+        hovered !== null &&
+        hovered >= pageRowIndex &&
+        hovered < pageRowIndex + cell.rowspanCount
+      );
+    };
+
+    const isRowspanSelected = (cell, pageRowIndex) => {
+      return (
+        !!cell.rowspanCount &&
+        rowsInCurrentPage.value
+          .slice(pageRowIndex, pageRowIndex + cell.rowspanCount)
+          .some(isSelectedRow)
+      );
+    };
+
+    // The merged cell reaches the last row of the page
+    const isRowspanLast = (cell, pageRowIndex) => {
+      return (
+        !!cell.rowspanCount &&
+        pageRowIndex + cell.rowspanCount === rowsInCurrentPage.value.length
+      );
+    };
+
+    // The hover color is used only on selectable rows with merged cells.
+    // Track the hovered row only then: each change re-renders the whole table.
+    const isRowHoverTracked = computed(
+      () =>
+        !!params.eventOutgoing_change_selected_nodes &&
+        state.columns.some((column) => column.rowspan)
+    );
+
+    const setHoveredRow = (pageRowIndex) => {
+      if (isRowHoverTracked.value) {
+        state.hoveredPageRowIndex = pageRowIndex;
+      }
+    };
+
+    // When the rows change under a still mouse, `mouseleave` does not come.
+    // Clear the old index, so that another row is not colored.
+    watch(rowsInCurrentPage, () => {
+      state.hoveredPageRowIndex = null;
+    });
+
     const updateSelectedRows = (ids) => {
       state.selectedRows = ids;
     };
@@ -827,6 +910,10 @@ export default defineComponent({
       showAxisSelector: params.showAxis_selector ?? false,
       handleMouseDown,
       isSelectedRow,
+      isRowspanHovered,
+      isRowspanSelected,
+      isRowspanLast,
+      setHoveredRow,
       getRowDataId,
       updateSelectedRows,
       clearSelection,
