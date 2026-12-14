@@ -87,10 +87,7 @@ export default defineComponent({
     // so that an emoji is not cut in the middle
     const chars = computed(() => splitIntoCharacters(text.value));
     const isCharClamped = computed(
-      () =>
-        props.charClampOn &&
-        chars.value !== null &&
-        chars.value.length > props.charClamp
+      () => props.charClampOn && chars.value.length > props.charClamp
     );
     const toggleClamp = () => (isClamp.value = !isClamp.value);
     return { isClamp, text, chars, isCharClamped, toggleClamp };
@@ -104,11 +101,19 @@ const graphemeSegmenter =
     ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
     : null;
 
-// Returns null when the browser has no Intl.Segmenter (old browsers).
-// Then the text is not cut: splitting by code points (Array.from)
+// For old browsers without Intl.Segmenter. Splitting by code points
+// (Array.from) would cut emoji made of many code points in the middle,
+// so keep together what follows a character: marks (accents, U+FE0F),
+// skin tones, flag tags and ZWJ (U+200D) with the next character.
+// Two regional indicators make one flag.
+// It is simpler than Intl.Segmenter (for example, it does not join
+// Korean letters written as parts), but it covers emoji.
+const CHARACTER =
+  /(?:\p{RI}\p{RI}|.)(?:\p{M}|\p{Emoji_Modifier}|[\u{E0020}-\u{E007F}]|\u200D.)*/gsu;
+
 function splitIntoCharacters(text) {
   if (!graphemeSegmenter) {
-    return null;
+    return text.match(CHARACTER) ?? [];
   }
   return Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment);
 }
