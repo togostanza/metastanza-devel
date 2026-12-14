@@ -881,6 +881,10 @@ function createColumnState(columnDef, values) {
     const isSearchConditionGiven = computed(() => query.value !== "");
 
     const parseValue = (val) => {
+      // Show missing values as empty, not as "undefined" or "null"
+      if (val === undefined || val === null) {
+        return "";
+      }
       if (columnDef["sprintf"]) {
         return formattedValue(columnDef["sprintf"], val);
       } else {
