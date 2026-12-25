@@ -724,6 +724,9 @@ main[data-border-horizontal="true"]
   > .tableWrapper
   > table {
   border-top-width: 0;
+  &.is-empty {
+    border-bottom-width: 0;
+  }
   > thead > tr > th {
     border-top: solid calc(var(--togostanza-border-width) * 1px)
       var(--togostanza-theme-border_color);
